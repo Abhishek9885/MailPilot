@@ -23,7 +23,12 @@ function required(name) {
   return value;
 }
 
-const token = required("RENDER_API_TOKEN");
+const token = process.env.RENDER_API_TOKEN?.trim();
+if (!token) {
+  console.log("RENDER_API_TOKEN is not configured. Skipping production deployment.");
+  process.exit(0);
+}
+
 const commitId = required("DEPLOY_COMMIT");
 const services = [
   ["API", required("RENDER_API_SERVICE_ID")],
