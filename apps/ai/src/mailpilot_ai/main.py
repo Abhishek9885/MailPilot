@@ -60,20 +60,20 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         "autocommit": True,
         "row_factory": dict_row,
         "options": "-c search_path=ai,public",
-        "connect_timeout": 5,
+        "connect_timeout": 10,
     }
     conninfo = psycopg_connection_url(str(settings.database_connection_url))
     pool: AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
         conninfo=conninfo,
         min_size=1,
-        max_size=10,
+        max_size=5,
         kwargs=connection_options,
         open=False,
     )
     run_lock_pool: AsyncConnectionPool[AsyncConnection[DictRow]] = AsyncConnectionPool(
         conninfo=conninfo,
         min_size=1,
-        max_size=10,
+        max_size=5,
         kwargs=connection_options,
         open=False,
     )

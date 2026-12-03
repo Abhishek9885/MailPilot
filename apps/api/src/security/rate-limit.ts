@@ -43,8 +43,9 @@ export function createRedisRateLimitRuntime(
     lazyConnect: true,
     maxRetriesPerRequest: 1,
     enableOfflineQueue: false,
-    connectTimeout: 1_500,
-    commandTimeout: 1_500
+    connectTimeout: 5_000,
+    commandTimeout: 3_000,
+    enableReadyCheck: false
   });
   redis.on("error", (error: unknown) => {
     logger.warn(

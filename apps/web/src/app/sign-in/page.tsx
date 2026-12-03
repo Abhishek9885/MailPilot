@@ -35,8 +35,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         {errorCode === "unavailable" && (
           <details className="sign-in-setup-help">
             <summary>Local setup help</summary>
-            <p>Add <code>GOOGLE_OIDC_CLIENT_ID</code> and <code>GOOGLE_OIDC_CLIENT_SECRET</code> to the repository <code>.env</code> file, then restart the API.</p>
-            <p>Google Cloud authorized redirect URI: <code>http://localhost:4000/v1/auth/google/callback</code></p>
+            <p>Add <code>GOOGLE_OIDC_CLIENT_ID</code> and <code>GOOGLE_OIDC_CLIENT_SECRET</code> to the environment, then restart the API.</p>
+            <p>Google Cloud authorized redirect URI: <code>{new URL("/v1/auth/google/callback", webEnvironment.apiBaseUrl).toString()}</code></p>
           </details>
         )}
         <a className="sign-in-button" href={signInUrl.toString()}>Continue with Google</a>

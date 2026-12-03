@@ -10,9 +10,21 @@ describe("API environment", () => {
     expect(environment).toMatchObject({
       NODE_ENV: "development",
       API_PORT: 4000,
+      API_RUN_WORKER: false,
       API_LOG_LEVEL: "info",
       WEB_ORIGIN: "http://localhost:3000"
     });
+  });
+
+  it("supports PORT fallback and embedded worker flag for single-service free-tier hosting", () => {
+    const environment = loadApiEnvironment({
+      PORT: "10000",
+      API_RUN_WORKER: "true",
+      DATABASE_URL: "postgresql://mailpilot:local_dev_only@localhost:55432/mailpilot?schema=public"
+    });
+
+    expect(environment.API_PORT).toBe(10000);
+    expect(environment.API_RUN_WORKER).toBe(true);
   });
 
   it("reports invalid variable names without exposing supplied values", () => {

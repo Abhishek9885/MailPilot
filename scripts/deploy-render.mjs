@@ -30,10 +30,13 @@ if (!token) {
 }
 
 const commitId = required("DEPLOY_COMMIT");
+const workerServiceId = process.env.RENDER_WORKER_SERVICE_ID?.trim();
+const webUrl = (process.env.RENDER_WEB_URL?.trim() || "https://mailpilot-web.onrender.com").replace(/\/+$/, "");
+const aiUrl = (process.env.RENDER_AI_URL?.trim() || "https://mailpilot-ai.onrender.com").replace(/\/+$/, "");
 const services = [
   ["API", required("RENDER_API_SERVICE_ID")],
   ["AI", required("RENDER_AI_SERVICE_ID")],
-  ["worker", required("RENDER_WORKER_SERVICE_ID")],
+  ...(workerServiceId ? [["worker", workerServiceId]] : []),
   ["web", required("RENDER_WEB_SERVICE_ID")]
 ];
 
@@ -117,8 +120,8 @@ for (const [name, serviceId] of services) {
   await deployAndWait(name, serviceId);
 }
 
-await waitForHealth("web", "https://mailpilot-web.onrender.com/api/health");
-await waitForHealth("API", "https://mailpilot-web.onrender.com/health/ready");
-await waitForHealth("AI", "https://mailpilot-ai.onrender.com/health/ready");
+await waitForHealth("web", `${webUrl}/api/health`);
+await waitForHealth("API", `${webUrl}/health/ready`);
+await waitForHealth("AI", `${aiUrl}/health/ready`);
 
 console.log("All production services deployed successfully.");

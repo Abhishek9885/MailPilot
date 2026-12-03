@@ -4,10 +4,14 @@ import { prisma, checkDatabase } from "./database.js";
 import { logger } from "./logger.js";
 import { createApp } from "./app.js";
 import { createBackgroundHealthCheck } from "./jobs/health.js";
+import { startBackgroundWorkerRuntime } from "./jobs/worker-runtime.js";
 import { createRedisRateLimitRuntime } from "./security/rate-limit.js";
 
 const backgroundHealth = createBackgroundHealthCheck(apiEnvironment.REDIS_URL);
 const rateLimitRuntime = createRedisRateLimitRuntime(apiEnvironment.REDIS_URL, logger);
+const backgroundWorker = apiEnvironment.API_RUN_WORKER
+  ? startBackgroundWorkerRuntime({ prisma, redisUrl: apiEnvironment.REDIS_URL, logger })
+  : null;
 const app = createApp({
   checkDatabase,
   checkBackgroundWorker: backgroundHealth.check,
@@ -37,6 +41,7 @@ async function shutdown(reason: string, exitCode = 0): Promise<void> {
     server.close(() => resolve());
   });
 
+  await backgroundWorker?.stop();
   await backgroundHealth.close();
   await rateLimitRuntime.close();
   await prisma.$disconnect();

@@ -10,7 +10,10 @@ export function createBackgroundHealthCheck(redisUrl: string): BackgroundHealthC
   const redis = new Redis(redisUrl, {
     lazyConnect: true,
     maxRetriesPerRequest: 1,
-    enableOfflineQueue: false
+    enableOfflineQueue: false,
+    connectTimeout: 5_000,
+    commandTimeout: 3_000,
+    enableReadyCheck: false
   });
   redis.on("error", () => undefined);
 

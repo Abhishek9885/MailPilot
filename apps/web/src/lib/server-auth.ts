@@ -1,7 +1,9 @@
 import { AppSessionResponseSchema } from "@mailpilot/shared";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { webEnvironment } from "./environment";
+import { resolveApiProxyOrigin, webEnvironment } from "./environment";
+
+const SESSION_CHECK_TIMEOUT_MS = 30_000;
 
 export async function getSignedInUser(): Promise<{ id: string; email: string } | null> {
   const cookieName = process.env.NODE_ENV === "production" ? "__Host-mailpilot_session" : "mailpilot_session";
@@ -9,11 +11,12 @@ export async function getSignedInUser(): Promise<{ id: string; email: string } |
   if (!sessionToken) return null;
 
   try {
-    const response = await fetch(new URL("/v1/auth/session", webEnvironment.apiBaseUrl), {
+    const apiOrigin = resolveApiProxyOrigin(process.env) ?? webEnvironment.apiBaseUrl;
+    const response = await fetch(new URL("/v1/auth/session", apiOrigin), {
       headers: { cookie: `${cookieName}=${sessionToken}` },
       cache: "no-store",
       redirect: "manual",
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(SESSION_CHECK_TIMEOUT_MS)
     });
     if (!response.ok) return null;
     const session = AppSessionResponseSchema.safeParse(await response.json());

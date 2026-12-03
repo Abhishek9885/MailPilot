@@ -114,7 +114,7 @@ export function CalendarConnectionPanel() {
         <p>Enable Google Calendar API and add this narrow events scope under Google Auth Platform → Data Access:</p>
         <code>{GoogleCalendarScope}</code>
         <p>Authorized redirect URI:</p>
-        <code>http://localhost:4000/v1/oauth/google-calendar/callback</code>
+        <code>{new URL("/v1/oauth/google-calendar/callback", webEnvironment.apiBaseUrl).toString()}</code>
         <p>Set <code>GOOGLE_CALENDAR_OAUTH_CLIENT_ID</code> and <code>GOOGLE_CALENDAR_OAUTH_CLIENT_SECRET</code> in the repository <code>.env</code>. This connection uses its own OAuth client and encrypted refresh token.</p>
       </details>}
     </Card>

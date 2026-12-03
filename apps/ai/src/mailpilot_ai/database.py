@@ -17,7 +17,7 @@ async def check_database() -> None:
     settings = get_settings()
     async with await AsyncConnection.connect(
         psycopg_connection_url(str(settings.database_connection_url)),
-        connect_timeout=2,
+        connect_timeout=10,
     ) as connection, connection.cursor() as cursor:
         await cursor.execute("SELECT 1")
         row = await cursor.fetchone()

@@ -263,7 +263,7 @@ export function GmailConnectionPanel() {
               <p>Enable the Gmail API, add this read-only scope under Google Auth Platform → Data Access, and configure a web OAuth client:</p>
               <code>https://www.googleapis.com/auth/gmail.readonly</code>
               <p>Authorized redirect URI:</p>
-              <code>http://localhost:4000/v1/oauth/google/callback</code>
+              <code>{new URL("/v1/oauth/google/callback", webEnvironment.apiBaseUrl).toString()}</code>
               <p>Set <code>GOOGLE_GMAIL_OAUTH_CLIENT_ID</code> and <code>GOOGLE_GMAIL_OAUTH_CLIENT_SECRET</code> in the repository <code>.env</code>, then restart the API. In Testing mode, add your Google account as a test user.</p>
             </details>
           )}
